@@ -26,14 +26,14 @@ npm run admin-password          # stores only the hash in .env.local
 npm run dev                     # http://localhost:3200
 ```
 
-## Deploy (smarkprotocol.xyz)
+## Deploy
 
-VPS `54.66.155.56` (shared with other sites; none of them is touched). Caddy in front, `smark-web` (Next, 127.0.0.1:3830) and `smark-api` (engine, 127.0.0.1:5951) as systemd services under `/opt/smark`.
+One Linux server with Node 24+ and Caddy. Caddy serves HTTPS in front of two systemd services under `/opt/smark`: `smark-web` (this Next app, 127.0.0.1:3830) and `smark-api` (the engine, 127.0.0.1:5951). The server never builds: `deploy/deploy.sh` builds here and ships the result over SSH.
 
-1. DNS: A records for `smarkprotocol.xyz` and `www` → `54.66.155.56` (Caddy gets the certificate by itself).
-2. `.env.production.local` has a fresh `SESSION_SECRET`; set the admin password: `ENV_FILE=.env.production.local npm run admin-password`.
-3. First time: `deploy/deploy.sh --setup` (env file, user `smark`, both services, Caddy block, after `caddy validate`).
-4. Later: `deploy/deploy.sh`. Password change only: `deploy/deploy.sh --env`.
+1. DNS: point the domain (and `www`) to the server. Caddy gets the certificate by itself.
+2. Make `.env.production.local` with a fresh `SESSION_SECRET`, then set the admin password: `ENV_FILE=.env.production.local npm run admin-password`.
+3. First time: `HOST=user@your-server deploy/deploy.sh --setup` (env file, `smark` user, both services, Caddy site block after `caddy validate`).
+4. Later: `deploy/deploy.sh`. Only a new password or API key: `deploy/deploy.sh --env`.
 
-`HOST` defaults to `signet-deploy@54.66.155.56` (needs passwordless sudo); `SSH_KEY=~/.ssh/<file>` picks the key.
-Live data stays on the server: `/opt/smark/web-data` (DB) and `/opt/smark/api/data/pq` (receipts, seals, signing key). Back them up.
+`HOST` is the SSH login (it needs passwordless sudo); `SSH_KEY=~/.ssh/<file>` picks the key. Other sites on the same server are not touched.
+Live data stays on the server across deploys: `/opt/smark/web-data` (database) and `/opt/smark/api/data/pq` (receipts, seals, signing key). Back them up.

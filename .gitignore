@@ -36,3 +36,6 @@ data/pq/
 .claude/
 # rendered video (large, share outside git)
 media/*.mp4
+
+# logo drafts and references (final logos are in media/logo)
+logos/

@@ -10,144 +10,115 @@
   <img alt="SLH-DSA FIPS 205" src="https://img.shields.io/badge/SLH--DSA-FIPS%20205-3ddc97?style=flat-square">
   <img alt="ML-KEM-768 FIPS 203" src="https://img.shields.io/badge/ML--KEM--768-FIPS%20203-3ddc97?style=flat-square">
   <img alt="Node 24+" src="https://img.shields.io/badge/node-%E2%89%A524.7-339933?style=flat-square&logo=node.js&logoColor=white">
-  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js">
 </p>
 
 <p align="center">
   <a href="https://smarkprotocol.xyz">Website</a> ·
   <a href="https://smarkprotocol.xyz/#receipts">Live ledger</a> ·
-  <a href="https://smarkprotocol.xyz/chat">Chat</a> ·
+  <a href="docs/verify.md">Verify a receipt</a> ·
+  <a href="docs/how-it-works.md">How it works</a> ·
   <a href="https://x.com/smark_protocol">X</a>
 </p>
 
 ---
 
-When the exchange closes, the price of a stock lives on **perps**. SMARK computes that anchor, keeps each one as a **receipt** with the hash of the data it came from, and seals the receipts with **SLH-DSA**, a hash-based signature a quantum computer does not break.
+## SMARK in 30 seconds
 
-**Don't trust a price. Check its receipt.**
+Tokenized stocks trade 24/7, but the stock exchange does not. On a weekend there is no official price, so every app has to pick one, and nobody can check later which price was used or where it came from.
+
+SMARK answers "where did this price come from?":
+
+1. **It computes a fair weekend price** for each stock from the Hyperliquid perps market, adjusted to the last official close.
+2. **It writes a receipt for every price**, once a minute per stock, with a fingerprint (SHA-256) of the raw data it was computed from.
+3. **It signs the receipts with SLH-DSA**, a signature standardised by NIST (FIPS 205) that stays secure even against a future quantum computer.
+4. **Anyone can check a receipt offline**, with one command and no account. Change a single digit and the check fails.
+
+> **Don't trust a price. Check its receipt.**
 
 <p align="center"><img src="media/readme/preview.gif" alt="SMARK site preview" width="80%"></p>
 
-## ✦ Why
+## What is live today
 
-| | |
-|---|---|
-| 🌙 **Markets close, tokens don't** | Between Friday's close and Monday's open, tokenized stocks keep trading. SMARK anchors them to the Hyperliquid HIP-3 perps price, scaled by its basis to the last close. |
-| 🧾 **Every price has a receipt** | One receipt per stock per minute: symbol, session, perps mid, basis, fee, and the SHA-256 of every upstream response used. Append only. |
-| 🔐 **Signed for the long run** | A price record has to hold up for years. ECDSA and RSA fall to a large quantum computer; SLH-DSA rests on hashing alone, so a seal made today stays trustworthy. |
-| ✅ **Checkable by anyone** | Verifying a receipt needs no secret key and no network. Change one digit of the price and the check fails. |
+| | Status | Where to see it |
+|---|---|---|
+| Live weekend price (anchor) for TSLA, NVDA and SPY | ✅ Live | [smarkprotocol.xyz](https://smarkprotocol.xyz) · [`/api/live`](https://smarkprotocol.xyz/api/live) |
+| Signed receipt ledger: one receipt per stock per minute, sealed every 10 minutes | ✅ Live | [Receipts](https://smarkprotocol.xyz/#receipts) · [`/api/pq`](https://smarkprotocol.xyz/api/pq) |
+| Offline verification tool | ✅ In this repo | [docs/verify.md](docs/verify.md) |
+| Backtest on 27 real weekends | ✅ Published with its data | [docs/backtest.md](docs/backtest.md) |
+| Free AI chat | ✅ Live | [smarkprotocol.xyz/chat](https://smarkprotocol.xyz/chat) |
+| On-chain oracle and pool | 🛠 **Planned, not deployed** | Code and tests in [`engine/`](engine/) |
+| External security audit | ❌ Not done yet | [SECURITY.md](SECURITY.md) |
 
-## ✦ From a price to a proof
+## Check it yourself
 
-```mermaid
-flowchart LR
-    A["Perps 24/7<br/>Hyperliquid HIP-3"] --> B["Receipt<br/>anchor + SHA-256 of sources"]
-    B --> C["Merkle tree<br/>every 10 min"]
-    C --> D["Seal<br/>SLH-DSA-SHAKE-128s"]
-    D --> E["Previous seal<br/>hash chain"]
-    D --> F["Proof<br/>verify offline"]
-```
-
-1. **The receipt.** Each anchor is written down with where it came from.
-2. **The Merkle seal.** Receipts are hashed into a Merkle tree (RFC 9162). A proof for one receipt is its path to the root: it shows that row and nothing about the others.
-3. **The signature.** The root is signed with SLH-DSA-SHAKE-128s (FIPS 205). Shor's algorithm has nothing to attack.
-4. **The chain.** Every seal signs the one before it. No seal can be dropped, reordered or slipped in later. Ledger backups are encrypted with ML-KEM-768 + X25519.
-
-<p align="center"><img src="media/readme/how.jpg" alt="How SMARK works" width="80%"></p>
-
-## ✦ Verify a receipt yourself
-
-Download a proof and the public key from the [Receipts section](https://smarkprotocol.xyz/#receipts), then:
+You need [Node.js 24.7 or newer](https://nodejs.org).
 
 ```bash
-git clone https://github.com/Smark-Post-Quantum/SmarkProject_.git
-cd SmarkProject_
+git clone https://github.com/Smark-Post-Quantum/smark.git
+cd smark
+# download a proof and the public key from https://smarkprotocol.xyz/#receipts, then:
 npm run pq -- verify proof.json --pub key.json
 # OK: proof, SLH-DSA-SHAKE-128s signature valid
 ```
 
-The key you download must match the signing key published here, outside the site:
+The key you download must match the signing key published here, outside the website:
 
 | Key id | SLH-DSA-SHAKE-128s public key |
 |---|---|
 | `pk_8ad6f140946d9a0c` | `fe0f9f94427ea223606dfe324289bb2bc7207d2e036acacdab4a07bbb1eee308` |
 
-| Command | What it does |
-|---|---|
-| `npm run pq -- verify <file> [--pub F]` | Check a seal or proof file. No key, no network. |
-| `npm run pq -- audit` | Check every seal in the ledger: signature, chain, roots. |
-| `npm run pq -- keys` | Make the signing key (needs `PQ_PASSPHRASE`). |
-| `npm run pq -- backup <out>` | Encrypt receipts + seals (ML-KEM-768 + X25519). |
-| `npm run pq -- restore <in> <dir>` | Decrypt a backup (needs `PQ_PASSPHRASE`). |
+Step by step, including how to watch a tampered receipt fail: **[docs/verify.md](docs/verify.md)**.
 
-## ✦ Backtest
+## How it works
 
-A $1M constant-product pool per stock, arbitraged every closed hour to the perps price and then to the real Monday open, across 27 real weekends:
+```mermaid
+flowchart LR
+    A["Perps market 24/7<br/>Hyperliquid"] --> B["Receipt<br/>price + SHA-256 of sources"]
+    B --> C["Merkle tree<br/>every 10 min"]
+    C --> D["Seal<br/>SLH-DSA signature"]
+    D --> E["Linked to the previous seal"]
+    D --> F["Proof<br/>checked offline"]
+```
+
+Every seal also signs the seal before it, so no seal can be removed, reordered or added later without breaking the chain. The algorithms, and what a seal does and does not prove: **[docs/how-it-works.md](docs/how-it-works.md)**.
+
+## Results so far
+
+A simulated $1M liquidity pool per stock, over 27 real weekends (June to December 2026):
 
 <table>
   <tr>
-    <td align="center"><h3>48.5%</h3>SPY weekend LP loss cut</td>
-    <td align="center"><h3>3.5×</h3>closer to Monday's open (TSLA)</td>
+    <td align="center"><h3>48.5%</h3>less weekend LP loss (SPY)</td>
+    <td align="center"><h3>3.5×</h3>closer to Monday's open than Friday's close (TSLA)</td>
     <td align="center"><h3>0.94%</h3>average weekend fee (TSLA)</td>
   </tr>
 </table>
 
-Spot from Yahoo Finance, perps from Hyperliquid. Method in [`engine/backtest.mjs`](engine/backtest.mjs), results in [`data/backtest.json`](data/backtest.json). A backtest, not a promise.
+Real prices from Yahoo Finance and Hyperliquid. A backtest, not a promise: method, every number and the limits are in **[docs/backtest.md](docs/backtest.md)**.
 
-## ✦ What's inside
+## Documentation
+
+| Document | For |
+|---|---|
+| [How it works](docs/how-it-works.md) | Everyone: receipts, seals, why post-quantum, FAQ |
+| [Verify a receipt](docs/verify.md) | Anyone who wants to check a price |
+| [Backtest](docs/backtest.md) | Method and results |
+| [API reference](docs/api.md) | Integrators: every endpoint, with examples |
+| [Development](docs/development.md) | Running, testing and deploying SMARK |
+| [Security](SECURITY.md) | Audit status and how to report a problem |
+
+## Repository map
 
 ```
-src/            API engine: live anchors, receipts, post-quantum seals (src/pq)
-frontend/       the smarkprotocol.xyz landing page
-platform/       Next.js 16 app: site, admin, free AI chat trial, deploy scripts
-engine/         Solidity contracts (MarketClock, SmarkOracle, SmarkPool; not deployed yet), backtest, keeper
-test/           post-quantum tests and fixtures
-media/          banner, film and their sources
+src/         API engine: live prices, receipts and post-quantum seals (src/pq)
+frontend/    the smarkprotocol.xyz website
+platform/    Next.js app around the site: admin panel, free AI chat, deploy scripts
+engine/      Solidity contracts (planned, not deployed), backtest, keeper
+data/        published data: backtest results and the NYSE calendar
+test/        post-quantum tests with NIST vectors
+docs/        documentation
+media/       logo, banner and README images
 ```
-
-### On-chain: planned
-
-`engine/contracts` holds the oracle (report-and-challenge window) and the pool that prices the weekend gap into its fee, with tests. They are **not deployed yet**: no SMARK contract is live on any chain, and the site says so. Addresses will be listed here once they are.
-
-## ✦ Run it
-
-Requires Node ≥ 24.7.
-
-```bash
-npm install
-npm start                      # API + site on http://localhost:5950
-npm run test:pq                # post-quantum tests
-npm run test:contracts         # Solidity tests
-npm run backtest               # real data -> data/backtest.json
-```
-
-Platform (Next.js):
-
-```bash
-cd platform
-cp .env.example .env.local     # set SESSION_SECRET, NVIDIA_API_KEY
-npm install
-npm run admin-password         # set the /admin password
-npm run dev
-```
-
-## ✦ FAQ
-
-<details><summary><b>Why post-quantum, and why now?</b></summary>
-A price record is useful for years: for disputes, audits and settlement. A signature made today with ECDSA or RSA could be forged once a large quantum computer exists, so an old record could be rewritten. SLH-DSA has no such weakness.
-</details>
-
-<details><summary><b>Why SLH-DSA and not ML-DSA?</b></summary>
-SLH-DSA rests on the hash function alone, the most conservative assumption there is. It is slower and its signatures are larger, which does not matter here: one signature covers a whole batch of receipts.
-</details>
-
-<details><summary><b>What does a seal prove, exactly?</b></summary>
-That this backend recorded this price, at this time, from upstream responses with these hashes, and has not changed it since. It does not prove the upstream price itself was right.
-</details>
-
-<details><summary><b>Is it audited?</b></summary>
-No. The SLH-DSA code passes NIST's ACVP vectors and agrees with OpenSSL, and the contracts have tests, but neither has had an outside audit.
-</details>
 
 ---
 

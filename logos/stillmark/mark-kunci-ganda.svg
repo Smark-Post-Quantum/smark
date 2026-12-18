@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- Kunci Ganda: two keys, ML-KEM and X25519, each half a frame; the secret inside stays closed unless both open -->
-  <path d="M5 5H75V15H15V75H5Z"/>
-  <path d="M95 95H15V85H85V15H95Z"/>
-  <path d="M40 40H60V60H40Z"/>
-</svg>

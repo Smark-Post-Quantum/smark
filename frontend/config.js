@@ -5,6 +5,6 @@ window.SITE = {
   api: "",                       // API base URL. "" = same server as this page, e.g. "https://api.example.com"
   links: {
     x: "https://x.com/smark_protocol", // X / Twitter
-    github: "https://github.com/Smark-Post-Quantum/SmarkProject_",
+    github: "https://github.com/Smark-Post-Quantum/smark",
   },
 };
