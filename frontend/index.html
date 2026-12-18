@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SMARK · Post-quantum price receipts for tokenized stocks</title>
+  <meta name="description" content="Every overnight and weekend anchor price for tokenized stocks is kept as a receipt and sealed with SLH-DSA, a post-quantum signature anyone can check offline.">
+  <link rel="icon" href="logo.svg?v=3" type="image/svg+xml">
+  <meta name="theme-color" content="#2f5bea">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <script src="config.js"></script>
+  <script src="illos.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="ca.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="#" aria-label="Home"><img src="logo.svg?v=3" alt="" width="24" height="24"><span data-brand>SMARK</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#receipts">Receipts</a>
+        <a href="#desk">Desk</a>
+        <a href="#chain">On-chain</a>
+        <a href="#backtest">Backtest</a>
+        <a href="#faq">FAQ</a>
+        <a href="/chat">Chat</a>
+      </nav>
+      <div class="top-act">
+        <div class="ca soon" id="caChip" title="Contract address"><span class="ca-k">CA</span><span class="ca-addr">Coming soon</span><button type="button" class="ca-copy" hidden aria-label="Copy the contract address"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button><a class="ca-buy" hidden target="_blank" rel="noopener">Buy</a></div>
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <a class="btn" href="#receipts">Check a receipt</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="panel hero-l">
+        <p class="eyebrow"><i class="led"></i><span data-tagline>Post-quantum price receipts for tokenized stocks</span></p>
+        <h1>Every price, signed. <span class="dim">Still checkable after quantum.</span></h1>
+      </div>
+      <div class="panel hero-r">
+        <p class="lede">While the exchange is shut, the price of a stock lives on <b>perps</b>. We compute that anchor, keep each one as a <b>receipt</b> with the hash of the data it came from, and seal the receipts with <b>SLH-DSA</b>, a hash-based signature a quantum computer does not break.</p>
+        <div class="cta-row">
+          <a class="btn" href="#receipts">Check a receipt</a>
+          <a class="btn ghost" href="#how">How it works</a>
+        </div>
+        <div class="status" aria-live="polite">
+          <span class="status-ic"><i class="led"></i></span>
+          <div>
+            <b id="hero-state">Reading the ledger…</b>
+            <span id="hero-cd">–</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel illo-panel" aria-label="How a price becomes a signed receipt">
+      <div data-illo="hero" class="illo-hero"></div>
+    </section>
+
+    <section class="panel strip">
+      <p>Built on <span class="acc">standards</span>, not on trust</p>
+      <ul class="chips">
+        <li>SLH-DSA · FIPS 205</li><li>ML-KEM-768 · FIPS 203</li><li>X25519</li><li>SHA-256 Merkle · RFC 9162</li>
+        <li>SHAKE256</li><li>AES-256-GCM</li><li>NIST ACVP tested</li><li>Hyperliquid perps</li>
+      </ul>
+    </section>
+
+    <!-- 01 HOW -->
+    <section id="how" class="sec">
+      <p class="kicker">01 / How it works</p>
+      <h2>From a price to a proof.</h2>
+      <p class="sub">Four steps, all in the open. Nothing needs a secret to check, and nothing rests on factoring or elliptic curves.</p>
+
+      <div class="bento">
+        <article class="panel card wide">
+          <div class="card-txt">
+            <p class="tag">01 · The receipt</p>
+            <h3>Each anchor is written down with where it came from</h3>
+            <p>Symbol, time, session, perps mid, basis to the last close, anchor and fee, plus the SHA-256 of the exact Hyperliquid and Yahoo responses used. One receipt per stock per minute, append only.</p>
+            <ul class="chips sm"><li>TSLA</li><li>NVDA</li><li>SPY</li><li>Every 60 s</li><li>Append only</li></ul>
+          </div>
+          <div data-illo="receipt" class="card-illo"></div>
+        </article>
+
+        <article class="panel card">
+          <div data-illo="merkle" class="card-illo"></div>
+          <p class="tag">02 · The Merkle seal</p>
+          <h3>A batch of receipts, one root</h3>
+          <p>Receipts are hashed into a Merkle tree. A proof for one receipt is its path to the root: it shows that row and nothing about the others.</p>
+        </article>
+
+        <article class="panel card">
+          <div data-illo="slhdsa" class="card-illo"></div>
+          <p class="tag">03 · The signature</p>
+          <h3>SLH-DSA: security from hashing alone</h3>
+          <p>The root is signed with SLH-DSA-SHAKE-128s (FIPS 205). It rests only on SHAKE256, so Shor's algorithm has nothing to attack. Our own implementation, matched against NIST's test vectors and OpenSSL.</p>
+        </article>
+
+        <article class="panel card wide rev">
+          <div class="card-txt">
+            <p class="tag">04 · Chained and encrypted</p>
+            <h3>Every seal signs the one before it</h3>
+            <p>No seal can be dropped, reordered or slipped in later without breaking the chain. Backups of the ledger are encrypted with ML-KEM-768 and X25519 together, so they stay closed unless both fall.</p>
+            <code class="formula">seal(n) = SLH-DSA( root(n) ‖ hash(seal n−1) ‖ time )</code>
+          </div>
+          <div data-illo="sealchain" class="card-illo"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 02 RECEIPTS -->
+    <section id="receipts" class="sec">
+      <div class="split">
+        <div class="panel split-txt">
+          <p class="kicker">02 / Receipts</p>
+          <h2>The ledger, live.</h2>
+          <p class="sub">Read straight from the backend: the signing key, the latest seal and the receipts waiting for the next one.</p>
+          <ul class="checks" id="pq-list"><li>Reading the ledger…</li></ul>
+        </div>
+        <div class="panel split-txt">
+          <p class="kicker">Check it yourself</p>
+          <h3>Checked offline, with no secret key.</h3>
+          <p class="sub">Download a proof below and the public key, then run the checker from the repository. It recomputes the receipt's path to the sealed root and verifies the signature. Compare the key id with the one published outside this site.</p>
+          <code class="formula">npm run pq -- verify proof.json --pub key.json</code>
+          <p class="sub">Change one digit of the price and the check fails.</p>
+          <p><a class="btn ghost" id="pq-key" href="/api/pq/key" download="key.json">Download the public key</a></p>
+        </div>
+      </div>
+
+      <div class="panel tbl-panel">
+        <div class="tbl-head"><p class="tag">Latest receipts</p><span class="mono dim" id="pq-net"></span></div>
+        <div class="tbl-wrap"><table class="tbl" id="pq-receipts"><thead><tr><th>Time</th><th>Stock</th><th>Session</th><th>Anchor</th><th>Fee</th><th>Receipt</th><th>Seal</th></tr></thead><tbody><tr><td colspan="7" class="empty">Loading receipts…</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 03 DESK -->
+    <section id="desk" class="sec">
+      <p class="kicker">03 / Desk</p>
+      <h2>The prices being signed.</h2>
+      <p class="sub"><span id="desk-clock">Reading the NYSE clock…</span> <span id="desk-upd" class="mono dim"></span></p>
+
+      <div class="tabs" role="tablist" aria-label="Market" id="tabs"></div>
+      <div class="panel desk" id="desk-body">
+        <p class="empty">Loading live prices…</p>
+      </div>
+    </section>
+
+    <!-- 04 CHAIN -->
+    <section id="chain" class="sec">
+      <div class="split">
+        <div class="panel split-illo"><div data-illo="chain"></div></div>
+        <div class="panel split-txt">
+          <p class="kicker">04 / On-chain</p>
+          <h2>Where the anchor will be used.</h2>
+          <p class="sub">Planned: the same anchor goes to an oracle contract with a report-and-challenge window, and a pool prices the weekend gap into its fee. The contracts and their tests are in the repository; none is deployed yet. Once they are, this section reads straight from them.</p>
+          <ul class="checks" id="chain-list"><li>Reading the chain…</li></ul>
+        </div>
+      </div>
+
+      <div class="panel tbl-panel">
+        <div class="tbl-head"><p class="tag">Oracle rounds</p><span class="mono dim" id="chain-net"></span></div>
+        <div class="tbl-wrap"><table class="tbl" id="rounds"><thead><tr><th>Round</th><th>Price</th><th>Bundle</th><th>Reporter</th><th>Challenges</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 05 BACKTEST -->
+    <section id="backtest" class="sec">
+      <p class="kicker">05 / Backtest</p>
+      <h2>Why the anchor is worth signing.</h2>
+      <p class="sub" id="bt-sub">Constant-product pool per stock, arbitraged every closed hour to the perps price, then to the real Monday open.</p>
+
+      <div class="panel tbl-panel">
+        <div class="tbl-wrap">
+          <table class="tbl big" id="bt-sum">
+            <thead><tr><th>Stock</th><th>Flat 0.30% pool</th><th>Anchored pool</th><th>Result</th></tr></thead>
+            <tbody><tr><td colspan="4" class="empty">Loading the backtest…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stats" id="bt-stats"></div>
+
+      <div class="panel tbl-panel">
+        <div class="tbl-head">
+          <p class="tag">Every weekend</p>
+          <div class="tabs sm" role="tablist" aria-label="Stock" id="bt-tabs"></div>
+        </div>
+        <div class="tbl-wrap"><table class="tbl" id="bt-weeks"><thead><tr><th>Closed</th><th>Hours</th><th>Fri close</th><th>Anchor at open</th><th>Mon open</th><th>Gap</th><th>LP loss, flat</th><th>LP loss, anchored</th></tr></thead><tbody></tbody></table></div>
+        <button class="more" id="bt-more" type="button">Show all weekends</button>
+      </div>
+    </section>
+
+    <!-- 06 FAQ -->
+    <section id="faq" class="sec faq">
+      <div>
+        <p class="kicker">06 / FAQ</p>
+        <h2>What people ask first.</h2>
+        <p class="sub">Short answers about the signatures, what they prove, and the risks.</p>
+      </div>
+      <div class="qa">
+        <details open><summary>Why post-quantum, and why now?</summary><p>A price record is useful for years: for disputes, audits and settlement. A signature made today with ECDSA or RSA could be forged once a large quantum computer exists, so an old record could be rewritten. SLH-DSA has no such weakness, so a seal made today stays trustworthy.</p></details>
+        <details><summary>Why SLH-DSA and not ML-DSA?</summary><p>SLH-DSA rests on the hash function alone, the most conservative assumption there is. It is slower and its signatures are larger, which does not matter here: one signature covers a whole batch of receipts.</p></details>
+        <details><summary>What does a seal prove, exactly?</summary><p>That this backend recorded this price, at this time, from upstream responses with these hashes, and has not changed it since. It does not prove the upstream price itself was right.</p></details>
+        <details><summary>How do I check a receipt?</summary><p>Download its proof and the public key from the Receipts section, then run <code>npm run pq -- verify</code>. It needs no secret key and no network. Compare the key id with the one published outside this site.</p></details>
+        <details><summary>Where does the price come from?</summary><p>Hyperliquid HIP-3 perps keep trading the stock after the exchange closes. The anchor is the perp's mid price scaled by its basis to the last regular close.</p></details>
+        <details><summary>Is it audited?</summary><p>No. The SLH-DSA code passes NIST's ACVP vectors and agrees with OpenSSL, and the contracts have tests, but neither has had an outside audit. Nothing here is investment advice.</p></details>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="panel cta">
+      <div>
+        <h2>Don't trust a price. <span class="dim">Check its receipt.</span></h2>
+        <p class="sub">Every anchor on this page has a receipt, a Merkle path and a post-quantum signature you can check on your own machine.</p>
+        <div class="cta-row">
+          <a class="btn" href="#receipts">Check a receipt</a>
+          <a class="btn ghost" id="cta-key" href="/api/pq/key" download="key.json">Get the public key</a>
+        </div>
+      </div>
+      <blockquote class="quote" id="cta-quote">
+        <p>Reading the latest receipt…</p>
+      </blockquote>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div>
+        <a class="brand" href="#"><img src="logo.svg?v=3" alt="" width="24" height="24"><span data-brand>SMARK</span></a>
+        <p class="foot-tag">Prices with receipts. <span class="dim">Signatures that outlast quantum.</span></p>
+      </div>
+      <nav aria-label="Product"><p>Product</p><a href="#how">How it works</a><a href="#receipts">Receipts</a><a href="#desk">Desk</a><a href="#chain">On-chain</a><a href="#backtest">Backtest</a></nav>
+      <nav aria-label="Standards"><p>Standards</p><span>SLH-DSA · FIPS 205</span><span>ML-KEM · FIPS 203</span><span>Merkle · RFC 9162</span></nav>
+      <nav aria-label="Elsewhere"><p>Elsewhere</p><a data-link="x" href="#">X</a><a data-link="github" href="#">GitHub</a><a href="/api">API</a><a href="/api/pq/key">Public key</a></nav>
+    </div>
+    <div class="wrap foot-bot mono">© <span id="year"></span> <span data-brand>SMARK</span>. Cryptography and contracts not audited. Nothing here is investment advice.</div>
+  </footer>
+</body>
+</html>

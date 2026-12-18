@@ -1,0 +1,38 @@
+node_modules/
+engine/node_modules/
+engine/artifacts/
+engine/cache/
+data/*.log
+data/*.out
+data/deploy-local.json
+.DS_Store
+*.key
+.env*
+
+
+# X content kit: launch plans (burn, dex, CA posts) stay private until posted
+konten-x/
+konten-x.zip
+*.zip
+
+# post-quantum signing key (encrypted, but still private) and ledger data
+data/pq/signer.key
+*.pqbox
+data/pq/DEV-PASSPHRASE.txt
+
+
+# platform (Next app): build output, runtime db, copied site, secrets
+platform/node_modules/
+platform/.next/
+platform/data/
+platform/public/site/
+platform/next-env.d.ts
+platform/tsconfig.tsbuildinfo
+!.env.example
+
+# runtime ledger written by the engine
+data/pq/
+# local editor and tool settings
+.claude/
+# rendered video (large, share outside git)
+media/*.mp4

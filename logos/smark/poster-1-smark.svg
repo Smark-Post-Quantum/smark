@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+<defs><radialGradient id="g0"><stop offset="0" stop-color="#03102b"/><stop offset="1" stop-color="#03102b" stop-opacity="0"/></radialGradient><radialGradient id="g1"><stop offset="0" stop-color="#0a3c73"/><stop offset="1" stop-color="#0a3c73" stop-opacity="0"/></radialGradient><radialGradient id="g2"><stop offset="0" stop-color="#2f5bea"/><stop offset="1" stop-color="#2f5bea" stop-opacity="0"/></radialGradient><radialGradient id="g3"><stop offset="0" stop-color="#c9d2dc"/><stop offset="1" stop-color="#c9d2dc" stop-opacity="0"/></radialGradient><radialGradient id="g4"><stop offset="0" stop-color="#03102b"/><stop offset="1" stop-color="#03102b" stop-opacity="0"/></radialGradient>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="65"/></filter>
+  <filter id="grain0" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.24 0 0 0 -0.12"/>
+  </filter>
+  <filter id="grain1" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.24 0 0 0 0.12"/>
+  </filter></defs>
+<rect width="1080" height="1080" fill="#000207"/><g filter="url(#soft)"><ellipse cx="163" cy="654" rx="607" ry="660" fill="url(#g0)" opacity="0.85"/><ellipse cx="395" cy="206" rx="721" ry="1161" fill="url(#g1)" opacity="0.85"/><ellipse cx="468" cy="215" rx="452" ry="501" fill="url(#g2)" opacity="0.85"/><ellipse cx="893" cy="256" rx="661" ry="838" fill="url(#g3)" opacity="0.85"/><ellipse cx="1024" cy="598" rx="771" ry="1138" fill="url(#g4)" opacity="0.85"/></g>
+<rect width="1080" height="1080" filter="url(#grain0)"/><rect width="1080" height="1080" filter="url(#grain1)"/>
+<svg x="345.6" y="345.6" width="388.8" height="388.8" viewBox="0 0 100 100" fill="#ffffff" color="#ffffff"><!-- SMARK mark: four concave blades turning around a four-point star; each blade ends in a flat that starts on the centre line -->
+  <path fill-rule="evenodd" d="M50 0H72A28 50 0 0 0 100 50V72A50 28 0 0 0 50 100H28A28 50 0 0 0 0 50V28A50 28 0 0 0 50 0Z M50 9A41 41 0 0 0 91 50A41 41 0 0 0 50 91A41 41 0 0 0 9 50A41 41 0 0 0 50 9Z"/>
+</svg>
+</svg>

@@ -1,0 +1,27 @@
+[Unit]
+Description=SMARK API engine (live prices, chain reads, post-quantum receipts; proxied by smark-web)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=smark
+Group=smark
+WorkingDirectory=/opt/smark/api
+# optional: PQ_PASSPHRASE_FILE, RPC_URL … (see .env.example in the repo root)
+EnvironmentFile=-/opt/smark/api.env
+Environment=SERVE_WEB=0
+Environment=HOST=127.0.0.1
+Environment=PORT=5951
+ExecStart=/usr/bin/node src/server.mjs
+Restart=always
+RestartSec=5
+MemoryMax=320M
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+# receipts and seals (data/pq) are written here and survive deploys
+ReadWritePaths=/opt/smark/api/data
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+{
+  "name": "smark",
+  "private": true,
+  "type": "module",
+  "description": "SMARK API: post-quantum signed price receipts (SLH-DSA seals), perps-based anchors and fees, on-chain pool/oracle state, backtest data.",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs",
+    "sessions": "node engine/scripts/sessions.mjs",
+    "backtest": "node engine/backtest.mjs",
+    "test:contracts": "cd engine && npx hardhat test",
+    "chain:local": "cd engine && npx hardhat node --port 8546",
+    "deploy:local": "cd engine && npx hardhat run scripts/deploy-local.cjs --network localhost",
+    "keeper:local": "node engine/scripts/reporter.mjs local",
+    "deploy:mainnet": "cd engine && npx hardhat run scripts/deploy-mainnet.cjs --network rhmain",
+    "keeper:mainnet": "node engine/scripts/reporter.mjs mainnet",
+    "pq": "node src/pq/cli.mjs",
+    "test:pq": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24.7"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0"
+  }
+}

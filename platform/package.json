@@ -1,0 +1,27 @@
+{
+  "name": "smark-platform",
+  "private": true,
+  "description": "SMARK web: the SMARK site, /admin, wallet sign-in and the SMARK API (proxied to src/server.mjs).",
+  "scripts": {
+    "sync-site": "node scripts/sync-site.mjs",
+    "predev": "node scripts/sync-site.mjs",
+    "dev": "next dev -p 3200",
+    "prebuild": "node scripts/sync-site.mjs",
+    "build": "next build",
+    "start": "next start -p 3200",
+    "typecheck": "tsc --noEmit",
+    "admin-password": "node --experimental-strip-types scripts/set-admin-password.ts"
+  },
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.9",
+    "@types/react": "^19.3.1",
+    "typescript": "^7.0.2"
+  }
+}

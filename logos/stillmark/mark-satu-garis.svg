@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><!-- Satu Garis: an S of one constant width from two half rings; the detached block is the sealed root -->
+  <path d="M70 10H50A22.5 22.5 0 0 0 50 55A12.5 12.5 0 0 1 50 80H30V90H50A22.5 22.5 0 0 0 50 45A12.5 12.5 0 0 1 50 20H70Z"/>
+  <path d="M80 10H90V20H80Z"/>
+</svg>

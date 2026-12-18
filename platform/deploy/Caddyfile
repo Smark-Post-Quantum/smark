@@ -1,0 +1,15 @@
+# smarkprotocol.xyz: SMARK web (Next on 127.0.0.1:3830, which proxies the API engine on :5951). No `log`, so no access log.
+smarkprotocol.xyz {
+	# no compression on the streaming chat endpoint, so tokens are not buffered
+	@compressible not path /api/chat
+	encode @compressible zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:3830
+}
+
+www.smarkprotocol.xyz {
+	redir https://smarkprotocol.xyz{uri} permanent
+}

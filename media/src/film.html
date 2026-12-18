@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SMARK intro film renderer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+  html, body { margin: 0; background: #000; }
+  #frame { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #040507; }
+  #stage { position: absolute; inset: 0; perspective: 2200px; perspective-origin: 50% 50%; }
+  .screen { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0a0b0e; }
+  .layer { position: absolute; inset: 0; overflow: hidden; }
+  .page { position: absolute; left: 0; top: 0; width: 1920px; height: 7673px; background-size: 1920px auto; background-repeat: no-repeat; }
+  .head { position: absolute; left: 0; top: 0; width: 1920px; height: 81px; background-size: 1920px auto; background-repeat: no-repeat;
+          box-shadow: 0 1px 0 #22262f; }
+  /* a faint glass sheen so the plane reads as a panel, not a texture */
+  .sheen { position: absolute; inset: 0; pointer-events: none;
+           background: linear-gradient(115deg, rgba(255,255,255,.035) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.02) 100%); }
+  #vig { position: absolute; inset: 0; pointer-events: none;
+         background: radial-gradient(ellipse 75% 75% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.42) 100%); }
+  #grain { position: absolute; inset: 0; width: 1920px; height: 1080px; mix-blend-mode: overlay; opacity: .55; pointer-events: none; }
+  #black { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  /* end card */
+  #end { position: absolute; inset: 0; background: #0a0b0e; display: none; place-items: center; color: #eceef3;
+         font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #end .in { display: grid; justify-items: center; gap: 0; }
+  #end .mark { display: flex; align-items: center; gap: 26px; }
+  #end .mark svg { width: 92px; height: 92px; }
+  #end .word { font-size: 64px; font-weight: 600; letter-spacing: .1em; }
+  #end .line { margin-top: 40px; font-size: 34px; font-weight: 500; letter-spacing: -.02em; color: #9aa0ad; }
+  #end .url { margin-top: 18px; font: 500 22px/1 "Geist Mono", monospace; color: #7b96ff; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="stage">
+    <div class="screen" id="screen">
+      <div class="layer" id="soft"><div class="page"></div><div class="head"></div></div>
+      <div class="layer" id="sharp"><div class="page"></div><div class="head"></div></div>
+      <div class="sheen"></div>
+    </div>
+  </div>
+  <div id="end"><div class="in">
+    <div class="mark">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5bea"/><stop offset="1" stop-color="#071a45"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#g)"/><path transform="translate(6.5 6.5) scale(.19)" fill="#fff" fill-rule="evenodd" d="M50 0H72A28 50 0 0 0 100 50V72A50 28 0 0 0 50 100H28A28 50 0 0 0 0 50V28A50 28 0 0 0 50 0Z M50 9A41 41 0 0 0 91 50A41 41 0 0 0 50 91A41 41 0 0 0 9 50A41 41 0 0 0 50 9Z"/></svg>
+      <span class="word">SMARK</span>
+    </div>
+    <div class="line">Every price, signed. Still checkable after quantum.</div>
+    <div class="url">smarkprotocol.xyz</div>
+  </div></div>
+  <div id="vig"></div>
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div id="black"></div>
+</div>
+<script>
+// Shots in page CSS px. scroll = page y at the top of the screen; aim = screen point the camera centres on;
+// z = magnification (1 = screen fills frame); yaw in degrees; dof = blur px on the soft layer; r = sharp radius.
+const SHOTS = [
+  { len: 3.5, s: [0, 0],       a: [[560, 200], [790, 205]], z: [2.9, 3.05], yaw: [-5, -3], dof: 3.2, r: [520, 150] },   // headline macro
+  { len: 4.5, s: [0, 800],     a: [[960, 540], [960, 540]], z: [1.34, 1.30], yaw: [13, 12], dof: 1.4, r: [1500, 900] }, // turn + scroll
+  { len: 4.5, s: [1180, 1240], a: [[640, 560], [1290, 560]], z: [1.55, 1.55], yaw: [2, -2], dof: 1.6, r: [1100, 700] }, // slide along cards
+  { len: 3.0, s: [2390, 2405], a: [[560, 300], [760, 320]], z: [2.6, 2.7], yaw: [4, 2], dof: 3.0, r: [560, 190] },     // ledger macro
+  { len: 4.5, s: [5000, 5720], a: [[960, 540], [960, 540]], z: [1.34, 1.30], yaw: [-13, -12], dof: 1.4, r: [1500, 900] }, // turn other way
+  { len: 4.5, s: [6593, 6593], a: [[760, 560], [960, 540]], z: [2.0, 1.0], yaw: [0, 0], dof: 2.0, r: [700, 300], r2: [3000, 3000], land: true }, // pull out
+  { len: 2.6, end: true },
+];
+const FPS = 30;
+const TOTAL = SHOTS.reduce((s, x) => s + x.len, 0);
+
+const lerp = (a, b, u) => a + (b - a) * u;
+// glide: accelerate over the first quarter, then constant speed through the cut
+const glide = u => { const v = 1 / 0.875; return u < 0.25 ? v * u * u / 0.5 : v * (0.125 + (u - 0.25)); };
+const easeInOut = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+
+function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) ^ Math.imul(s ^ (s >>> 13), 3266489917), (s >>>= 0) / 4294967296)); }
+const gctx = document.getElementById("grain").getContext("2d");
+const gimg = gctx.createImageData(960, 540);
+function grain(n) {
+  const r = rng(n * 7919 + 17), d = gimg.data;
+  for (let i = 0; i < d.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 70; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  gctx.putImageData(gimg, 0, 0);
+}
+
+const screen = document.getElementById("screen");
+const soft = document.getElementById("soft");
+const sharp = document.getElementById("sharp");
+const pages = document.querySelectorAll(".page");
+const end = document.getElementById("end");
+const black = document.getElementById("black");
+
+function setImages(pageUrl, headUrl) {
+  pages.forEach(p => p.style.backgroundImage = `url("${pageUrl}")`);
+  document.querySelectorAll(".head").forEach(h => h.style.backgroundImage = `url("${headUrl}")`);
+}
+
+function at(t) {
+  let t0 = 0, i = 0;
+  while (i < SHOTS.length - 1 && t >= t0 + SHOTS[i].len) { t0 += SHOTS[i].len; i++; }
+  return { shot: SHOTS[i], u: Math.min(1, (t - t0) / SHOTS[i].len), i };
+}
+
+function render(n) {
+  const t = n / FPS;
+  const { shot, u } = at(t);
+  grain(n);
+  // fade in from black, fade out at the very end
+  black.style.opacity = t < 0.3 ? 1 - t / 0.3 : (t > TOTAL - 0.4 ? (t - (TOTAL - 0.4)) / 0.4 : 0);
+  if (shot.end) { end.style.display = "grid"; return; }
+  end.style.display = "none";
+
+  const p = shot.land ? easeInOut(u) : glide(u);
+  const scroll = lerp(shot.s[0], shot.s[1], p);
+  const ax = lerp(shot.a[0][0], shot.a[1][0], p), ay = lerp(shot.a[0][1], shot.a[1][1], p);
+  const z = lerp(shot.z[0], shot.z[1], p);
+  // handheld, barely there, seeded by sequence time so it never resets at a cut
+  const hy = .22 * Math.sin(t * 2 * Math.PI * .61) + .1 * Math.sin(t * 2 * Math.PI * 1.7 + 1.3);
+  const hp = .18 * Math.sin(t * 2 * Math.PI * .47 + .7) + .08 * Math.sin(t * 2 * Math.PI * 2.3);
+  const hr = .08 * Math.sin(t * 2 * Math.PI * .33 + 2.1);
+  const hz = 1 + .004 * Math.sin(t * 2 * Math.PI * .9);
+  const yaw = lerp(shot.yaw[0], shot.yaw[1], p) + hy;
+
+  // the camera centres the aim point; the plane turns around it
+  screen.style.transformOrigin = `${ax}px ${ay}px`;
+  screen.style.transform =
+    `translate(${960 - ax}px, ${540 - ay}px) rotateZ(${hr}deg) rotateX(${hp}deg) rotateY(${yaw}deg) scale(${z * hz})`;
+
+  pages.forEach(pg => pg.style.transform = `translateY(${-scroll}px)`);
+  // the sticky header stays at the top of the screen
+  // depth of field: soft layer blurred, sharp layer masked to an ellipse around the aim
+  const rx = shot.r2 ? lerp(shot.r[0], shot.r2[0], p) : shot.r[0];
+  const ry = shot.r2 ? lerp(shot.r[1], shot.r2[1], p) : shot.r[1];
+  soft.style.filter = `blur(${shot.dof}px)`;
+  const m = `radial-gradient(ellipse ${rx}px ${ry}px at ${ax}px ${ay}px, #000 45%, transparent 100%)`;
+  sharp.style.webkitMaskImage = m; sharp.style.maskImage = m;
+}
+
+window.FILM = { FPS, TOTAL, frames: Math.round(TOTAL * FPS), SHOTS, render, setImages,
+  starts: SHOTS.reduce((a, s, i) => (a.push(i ? a[i - 1] + SHOTS[i - 1].len : 0), a), []) };
+</script>
+</body>
+</html>

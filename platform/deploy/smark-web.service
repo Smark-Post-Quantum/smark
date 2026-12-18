@@ -1,0 +1,29 @@
+[Unit]
+Description=SMARK web (Next.js standalone: site, /admin, sign-in; https://smarkprotocol.xyz)
+After=network-online.target smark-api.service
+Wants=network-online.target
+
+[Service]
+User=smark
+Group=smark
+WorkingDirectory=/opt/smark/web
+# secrets (session secret, admin password hash) live in this file on the server, never in the repo
+EnvironmentFile=/opt/smark/web.env
+Environment=NODE_ENV=production
+Environment=PORT=3830
+Environment=HOSTNAME=127.0.0.1
+Environment="NODE_OPTIONS=--max-old-space-size=192 --disable-warning=ExperimentalWarning"
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+MemoryHigh=220M
+MemoryMax=320M
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+# the SQLite database (admin sessions, CA, wallet sessions) lives outside the app dir, so deploys never touch it
+ReadWritePaths=/opt/smark/web-data
+
+[Install]
+WantedBy=multi-user.target

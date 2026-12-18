@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SMARK X banner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+  html, body { margin: 0; }
+  body { width: 1500px; height: 500px; overflow: hidden; background: #0a0b0e; color: #eceef3;
+    font: 400 16px/1.5 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; position: relative; }
+  /* faint ledger grid, fading out to the left where the avatar sits */
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(#1c2029 1px, transparent 1px), linear-gradient(90deg, #1c2029 1px, transparent 1px);
+    background-size: 40px 40px; background-position: -1px -1px;
+    -webkit-mask-image: radial-gradient(ellipse 60% 90% at 50% 50%, #000 30%, transparent 100%); opacity: .55; }
+  .glow { position: absolute; width: 900px; height: 900px; left: 300px; top: -200px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(123,150,255,.20), rgba(123,150,255,0)); }
+  .group { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 80px; }
+  .copy { width: 540px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; letter-spacing: .12em; font-size: 15px; color: #9aa0ad; }
+  .brand svg { width: 30px; height: 30px; }
+  h1 { margin: 22px 0 0; font-size: 58px; line-height: 1.02; font-weight: 600; letter-spacing: -.035em; }
+  h1 span { color: #6b7180; display: block; }
+  .meta { margin-top: 26px; font: 500 14px/1 "Geist Mono", monospace; color: #9aa0ad; display: flex; gap: 18px; }
+  .meta b { color: #7b96ff; font-weight: 500; }
+  /* receipt card */
+  .card { position: relative; width: 390px; flex: none; background: #101217; border: 1px solid #22262f;
+    border-radius: 10px; box-shadow: 0 30px 80px rgba(0,0,0,.55); font: 400 13px/1 "Geist Mono", monospace; overflow: hidden; }
+  .card-h { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid #22262f; color: #9aa0ad; }
+  .ok { color: #3ddc97; display: inline-flex; gap: 7px; align-items: center; }
+  .ok i { width: 7px; height: 7px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 10px #3ddc97; }
+  .row { display: flex; justify-content: space-between; padding: 11px 18px; border-bottom: 1px solid #191c23; }
+  .row:last-child { border-bottom: 0; }
+  .k { color: #6b7180; } .v { color: #eceef3; } .a { color: #7b96ff; }
+  .price { font: 600 30px/1 Inter, sans-serif; letter-spacing: -.02em; color: #eceef3; padding: 18px 18px 6px; }
+  .price small { font: 500 13px/1 "Geist Mono", monospace; color: #3ddc97; margin-left: 8px; letter-spacing: 0; }
+  .sub { padding: 0 18px 14px; color: #6b7180; border-bottom: 1px solid #191c23; }
+  .url { position: absolute; left: 0; right: 0; text-align: center; bottom: 34px; font: 500 14px/1 "Geist Mono", monospace; color: #6b7180; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="group">
+  <div class="copy">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5bea"/><stop offset="1" stop-color="#071a45"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#g)"/><path transform="translate(6.5 6.5) scale(.19)" fill="#fff" fill-rule="evenodd" d="M50 0H72A28 50 0 0 0 100 50V72A50 28 0 0 0 50 100H28A28 50 0 0 0 0 50V28A50 28 0 0 0 50 0Z M50 9A41 41 0 0 0 91 50A41 41 0 0 0 50 91A41 41 0 0 0 9 50A41 41 0 0 0 50 9Z"/></svg>
+      SMARK
+    </div>
+    <h1>Every price, signed.<span>Still checkable<br>after quantum.</span></h1>
+    <div class="meta"><span><b>SLH-DSA</b> seals</span><span>·</span><span>Merkle receipts</span><span>·</span><span>Tokenized stocks</span></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><span>receipt r_3888d2e7…2553</span><span class="ok"><i></i>verified</span></div>
+    <div class="price">$375.47<small>anchor</small></div>
+    <div class="sub">TSLA · overnight · from perps</div>
+    <div class="row"><span class="k">data hash</span><span class="v">mids af1f…6098</span></div>
+    <div class="row"><span class="k">seal</span><span class="v">#0 · 87 receipts</span></div>
+    <div class="row"><span class="k">signature</span><span class="a">SLH-DSA-SHAKE-128s</span></div>
+  </div>
+  </div>
+  <div class="url">smarkprotocol.xyz</div>
+</body>
+</html>
